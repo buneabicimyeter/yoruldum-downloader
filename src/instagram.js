@@ -190,11 +190,11 @@
     return pk.toString();
   };
 
-  const hooked = window.__asilIgMedia;
+  const hooked = window.__yoruldumIgMedia;
   const fromHook = () => {
     if (!hooked) return null;
     try {
-      window.__asilIgScan?.();
+      window.__yoruldumIgScan?.();
     } catch (e) {}
     if (mode === "post") return postResult(hooked.codes?.get(shortcode));
     if (mode === "single") {

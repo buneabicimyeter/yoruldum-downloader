@@ -1,7 +1,7 @@
 importScripts("image-url.js");
 importScripts("i18n.js");
 
-const HOST = "com.asil.downloader";
+const HOST = "com.yoruldum.downloader";
 const INSTALL_HINT = "Önce kurulumu tamamla (README'deki adımlar).";
 const LANG_TTL = 7 * 24 * 60 * 60 * 1000;
 const COUNTRY_APIS = [
@@ -14,13 +14,13 @@ let port = null;
 let state = { status: "idle" };
 const infoCache = new Map();
 const pending = new Map();
-const IMAGE_MENU = "asil-image";
-const LINK_MENU = "asil-link";
+const IMAGE_MENU = "yoruldum-image";
+const LINK_MENU = "yoruldum-link";
 let restartPending = false;
 const CONTEXT_TTL = 15000;
 const contextTargets = new Map();
 const STORY_RE = /^https:\/\/www\.instagram\.com\/stories\//;
-const FILE_PREFIX = "asil-downloader";
+const FILE_PREFIX = "yoruldum-downloader";
 const NAME_TIMEOUT = 3000;
 const nameRequests = new Map();
 let nameSeq = 0;
@@ -79,7 +79,7 @@ chrome.downloads.onChanged.addListener((delta) => {
 });
 
 function notify(title, message) {
-  const t = asilI18n.t;
+  const t = yoruldumI18n.t;
   chrome.notifications.create({ type: "basic", iconUrl: chrome.runtime.getURL("src/icons/icon128.png"), title: t(title), message: t(message) });
 }
 
@@ -374,7 +374,7 @@ async function openPanel(tab, url) {
   try {
     if (url) {
       await chrome.scripting.executeScript({
-        target: { tabId: tab.id }, func: (target) => { window.__asilTarget = target; }, args: [url] });
+        target: { tabId: tab.id }, func: (target) => { window.__yoruldumTarget = target; }, args: [url] });
     }
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["src/overlay.js"] });
   } catch (e) {
@@ -393,7 +393,7 @@ function menuTarget(info, tab) {
 
 chrome.action.onClicked.addListener((tab) => openPanel(tab));
 
-const MENU_TITLES = { [IMAGE_MENU]: "Resmi indir (asil-downloader)", [LINK_MENU]: "asil-downloader ile indir" };
+const MENU_TITLES = { [IMAGE_MENU]: "Resmi indir (yoruldum-downloader)", [LINK_MENU]: "yoruldum-downloader ile indir" };
 
 async function countryCode() {
   for (const [url, read] of COUNTRY_APIS) {
@@ -409,22 +409,22 @@ async function countryCode() {
 async function detectLanguage() {
   const store = chrome.storage?.local;
   if (!store || typeof fetch !== "function") return;
-  await asilI18n.ready;
+  await yoruldumI18n.ready;
   const { lang, langCheckedAt = 0 } = await store.get(["lang", "langCheckedAt"]);
   if (lang && Date.now() - langCheckedAt < LANG_TTL) return;
   const country = await countryCode();
-  const next = country ? (country === "TR" ? "tr" : "en") : (lang || asilI18n.lang);
+  const next = country ? (country === "TR" ? "tr" : "en") : (lang || yoruldumI18n.lang);
   await store.set({ lang: next, langCheckedAt: country ? Date.now() : 0 });
-  asilI18n.set(next);
+  yoruldumI18n.set(next);
   for (const [id, title] of Object.entries(MENU_TITLES)) {
-    chrome.contextMenus.update?.(id, { title: asilI18n.t(title) }, () => void chrome.runtime.lastError);
+    chrome.contextMenus.update?.(id, { title: yoruldumI18n.t(title) }, () => void chrome.runtime.lastError);
   }
 }
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: IMAGE_MENU, title: asilI18n.t(MENU_TITLES[IMAGE_MENU]), contexts: ["image"] });
-    chrome.contextMenus.create({ id: LINK_MENU, title: asilI18n.t(MENU_TITLES[LINK_MENU]), contexts: ["link", "video", "audio"] });
+    chrome.contextMenus.create({ id: IMAGE_MENU, title: yoruldumI18n.t(MENU_TITLES[IMAGE_MENU]), contexts: ["image"] });
+    chrome.contextMenus.create({ id: LINK_MENU, title: yoruldumI18n.t(MENU_TITLES[LINK_MENU]), contexts: ["link", "video", "audio"] });
   });
 });
 

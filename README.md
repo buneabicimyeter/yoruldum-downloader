@@ -2,7 +2,7 @@
 
 <a id="turkce"></a>
 
-# asil-downloader
+# yoruldum-downloader
 
 Brave, Chrome ve Edge için video, ses, altyazı ve resim indirme eklentisi. Açık sayfadaki videoyu [yt-dlp](https://github.com/yt-dlp/yt-dlp) ile seçtiğin kalitede MP4 olarak, sesi MP3/M4A/OPUS/FLAC/WAV olarak, altyazıyı SRT olarak indirir. Ekrandaki resimleri orijinal boyutlarıyla kaydeder. İndirdiğin dosyayı QR kodla telefonuna gönderebilirsin. Instagram story, öne çıkanlar ve gönderileri de indirir.
 
@@ -11,7 +11,7 @@ Brave, Chrome ve Edge için video, ses, altyazı ve resim indirme eklentisi. Aç
 ## Ekran görüntüleri
 
 <p align="center">
-  <img src="images/01-panel.webp" alt="YouTube'da açık asil-downloader paneli">
+  <img src="images/01-panel.webp" alt="YouTube'da açık yoruldum-downloader paneli">
 </p>
 
 <table>
@@ -61,8 +61,8 @@ Komutları PowerShell ya da Komut İstemi'nde çalıştır.
 1. **Projeyi indir.** Sayfanın üstündeki **Code → Download ZIP** ile indirip bir klasöre çıkar ya da:
 
    ```bat
-   git clone https://github.com/asiltares/asil-downloader.git
-   cd asil-downloader
+   git clone https://github.com/asiltares/yoruldum-downloader.git
+   cd yoruldum-downloader
    ```
 
 2. **Python'u kur** (yüklü değilse). [python.org](https://www.python.org/downloads/) üzerinden kurarken **Add python.exe to PATH** kutusunu işaretle ya da:
@@ -93,7 +93,7 @@ Komutları PowerShell ya da Komut İstemi'nde çalıştır.
 
    Bu komut köprüyü Brave, Chrome ve Edge için kaydeder ve **Eklenti ID**'sini yazar. ID'yi not et.
 
-6. **Eklentiyi yükle.** Brave'de `brave://extensions` sayfasını aç (Chrome için `chrome://extensions`, Edge için `edge://extensions`). **Geliştirici modu**nu aç, **Paketlenmemiş öğe yükle**'ye bas ve proje klasörünü (`manifest.json`'ın olduğu `asil-downloader` klasörü) seç.
+6. **Eklentiyi yükle.** Brave'de `brave://extensions` sayfasını aç (Chrome için `chrome://extensions`, Edge için `edge://extensions`). **Geliştirici modu**nu aç, **Paketlenmemiş öğe yükle**'ye bas ve proje klasörünü (`manifest.json`'ın olduğu `yoruldum-downloader` klasörü) seç.
 
 7. Kartta görünen ID, 5. adımdaki ID ile aynı olmalı. Eklenti zaten yüklüyse kartındaki yenile simgesine bas.
 
@@ -111,19 +111,19 @@ Video sayfasında eklenti ikonuna bas.
 | **Altyazı (SRT)** | Video altyazı sunuyorsa dilini seç. **Yazıya dök** seçeneği konuşmayı Whisper ile bilgisayarında yazıya döker. Dili kendisi bulur. İlk kullanımda yaklaşık 480 MB'lık model bir kez iner. |
 | **Aralık** | Başlangıç ve bitişi `1:20`, `1:02:05` gibi yaz. Bitişi boş bırakırsan sona kadar iner. Video ve ses için geçerli. |
 | **URL ile indir** | Panelin üstündeki kutuya bir bağlantı yapıştırıp Enter'a bas. O sayfaya gitmeden indirirsin. Kutudaki çarpıya basınca açık sayfaya dönersin. |
-| **Sağ tık** | Bir linke, videoya ya da sese sağ tıklayıp **asil-downloader ile indir**'i seç. Resimlerde **Resmi indir (asil-downloader)** çıkar. |
+| **Sağ tık** | Bir linke, videoya ya da sese sağ tıklayıp **yoruldum-downloader ile indir**'i seç. Resimlerde **Resmi indir (yoruldum-downloader)** çıkar. |
 | **Resim** | Ekranda görünen resimler panelin altında listelenir. Üstünde beklersen büyür. |
 | **X (Twitter)** | Videoların sol üstünde **İndir** butonu çıkar. Giriş gerektiren videolarda X oturumun kullanılır. |
 | **Telefona gönder** | İndirme bitince bir QR kod çıkar. Aynı Wi-Fi'daki telefonla okut. |
 | **Dil** | Arayüz, IP adresinin bulunduğu ülkeye göre seçilir: Türkiye'de Türkçe, başka her yerde İngilizce. Haftada bir kontrol edilir. |
 
-Önerilen dosya adları sırayla gelir: `asil-downloader (1)`, `asil-downloader (2)` … Kaydetmeyi iptal edersen geçici dosya silinir.
+Önerilen dosya adları sırayla gelir: `yoruldum-downloader (1)`, `yoruldum-downloader (2)` … Kaydetmeyi iptal edersen geçici dosya silinir.
 
 ### Telefona gönder
 
 İlk seferde Windows Güvenlik Duvarı Python için izin isteyebilir. **Özel ağlar** seçeneğine izin ver.
 
-- **iPhone · Fotoğraflar:** QR kod, iPhone'daki *asil-downloader* kestirmesini çalıştırır ve dosyayı doğrudan Fotoğraflar'a kaydeder. Kestirmeyi bir kez kur: Kestirmeler → **+** → adını `asil-downloader` koy → **URL'nin İçeriğini Al** (URL: Kestirme Girdisi) → **Fotoğraf Albümüne Kaydet**. İlk çalıştırmada Yerel Ağ ve Fotoğraflar izinlerini ver.
+- **iPhone · Fotoğraflar:** QR kod, iPhone'daki *yoruldum-downloader* kestirmesini çalıştırır ve dosyayı doğrudan Fotoğraflar'a kaydeder. Kestirmeyi bir kez kur: Kestirmeler → **+** → adını `yoruldum-downloader` koy → **URL'nin İçeriğini Al** (URL: Kestirme Girdisi) → **Fotoğraf Albümüne Kaydet**. İlk çalıştırmada Yerel Ağ ve Fotoğraflar izinlerini ver.
 - **Dosya olarak:** Dosya düz olarak iner. iPhone'da Dosyalar → İndirilenler'e, Android'de Galeri ya da İndirilenler'e düşer.
 
 ### Instagram
@@ -147,7 +147,7 @@ Elle güncellemek için:
 python -m pip install -U "yt-dlp[default,curl-cffi]"
 ```
 
-Son kontrol zamanı `%LOCALAPPDATA%\asil-downloader\update.json` dosyasında tutulur. Kayıtlar `%TEMP%\asil-downloader.log` dosyasına yazılır.
+Son kontrol zamanı `%LOCALAPPDATA%\yoruldum-downloader\update.json` dosyasında tutulur. Kayıtlar `%TEMP%\yoruldum-downloader.log` dosyasına yazılır.
 
 ## Gizlilik
 
@@ -164,7 +164,7 @@ Son kontrol zamanı `%LOCALAPPDATA%\asil-downloader\update.json` dosyasında tut
 | `activeTab`, `scripting` | İkona bastığında paneli açık sayfaya eklemek için |
 | `tabs` | Açık sekmenin adresini okumak için |
 | `downloads` | Dosyayı Farklı Kaydet penceresiyle kaydetmek için |
-| `contextMenus` | Sağ tık menüsüne **asil-downloader ile indir** eklemek için |
+| `contextMenus` | Sağ tık menüsüne **yoruldum-downloader ile indir** eklemek için |
 | `notifications` | Güncelleme ve hata bildirimleri için |
 | `storage` | Seçilen arayüz dilini hatırlamak için |
 | `cookies` | Instagram ve X'te giriş gerektiren içerikleri indirmek için |
@@ -173,7 +173,7 @@ Son kontrol zamanı `%LOCALAPPDATA%\asil-downloader\update.json` dosyasında tut
 ## Proje yapısı
 
 ```text
-asil-downloader/
+yoruldum-downloader/
 ├── setup.bat            Tek tıkla kurulum
 ├── manifest.json        Eklenti tanımı (Manifest V3)
 ├── src/                 Eklenti kodu
@@ -203,12 +203,12 @@ asil-downloader/
 2. Köprü kaydını sil:
 
 ```bat
-reg delete "HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.asil.downloader" /f
-reg delete "HKCU\Software\Google\Chrome\NativeMessagingHosts\com.asil.downloader" /f
-reg delete "HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.asil.downloader" /f
+reg delete "HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.yoruldum.downloader" /f
+reg delete "HKCU\Software\Google\Chrome\NativeMessagingHosts\com.yoruldum.downloader" /f
+reg delete "HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.yoruldum.downloader" /f
 ```
 
-3. İstersen `%LOCALAPPDATA%\asil-downloader` klasörünü ve proje klasörünü sil.
+3. İstersen `%LOCALAPPDATA%\yoruldum-downloader` klasörünü ve proje klasörünü sil.
 
 ## Kapsam ve sınırlar
 
@@ -223,7 +223,7 @@ Bu proje işine yaradıysa bir ⭐ bırakabilirsin.
 
 <a id="english"></a>
 
-# asil-downloader
+# yoruldum-downloader
 
 A video, audio, subtitle and image downloader extension for Brave, Chrome and Edge. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) to download the video on the current page as MP4 in the quality you choose, the audio as MP3/M4A/OPUS/FLAC/WAV and the subtitles as SRT. It saves images on the page at their original size. You can send a finished download to your phone with a QR code. It also downloads Instagram stories, highlights and posts.
 
@@ -232,7 +232,7 @@ A video, audio, subtitle and image downloader extension for Brave, Chrome and Ed
 ## Screenshots
 
 <p align="center">
-  <img src="images/en/01-panel.webp" alt="asil-downloader panel open on YouTube">
+  <img src="images/en/01-panel.webp" alt="yoruldum-downloader panel open on YouTube">
 </p>
 
 <table>
@@ -282,8 +282,8 @@ Run the commands in PowerShell or Command Prompt.
 1. **Get the project.** Use **Code → Download ZIP** at the top of the page and extract it to a folder, or:
 
    ```bat
-   git clone https://github.com/asiltares/asil-downloader.git
-   cd asil-downloader
+   git clone https://github.com/asiltares/yoruldum-downloader.git
+   cd yoruldum-downloader
    ```
 
 2. **Install Python** (if you don't have it). When installing from [python.org](https://www.python.org/downloads/), tick **Add python.exe to PATH**, or:
@@ -314,7 +314,7 @@ Run the commands in PowerShell or Command Prompt.
 
    This registers the bridge for Brave, Chrome and Edge and prints the **Eklenti ID** (extension ID). Note it.
 
-6. **Load the extension.** Open `brave://extensions` in Brave (`chrome://extensions` in Chrome, `edge://extensions` in Edge). Turn on **Developer mode**, click **Load unpacked** and select the project folder (the `asil-downloader` folder that contains `manifest.json`).
+6. **Load the extension.** Open `brave://extensions` in Brave (`chrome://extensions` in Chrome, `edge://extensions` in Edge). Turn on **Developer mode**, click **Load unpacked** and select the project folder (the `yoruldum-downloader` folder that contains `manifest.json`).
 
 7. The ID on the card must match the ID from step 5. If the extension was already loaded, click the reload icon on its card.
 
@@ -332,19 +332,19 @@ Click the extension icon on a video page.
 | **Subtitles (SRT)** | If the video has subtitles, pick a language. The **Yazıya dök** (transcribe) option transcribes speech on your computer with Whisper and detects the language itself. About 480 MB of model data downloads once on first use. |
 | **Range** | Enter a start and end such as `1:20` or `1:02:05`. Leave the end empty to download to the end. Works for video and audio. |
 | **Download by URL** | Paste a link into the box at the top of the panel and press Enter to download it without opening that page. Click the cross in the box to go back to the current page. |
-| **Right-click** | Right-click a link, video or audio and pick **asil-downloader ile indir**. Images get **Resmi indir (asil-downloader)**. |
+| **Right-click** | Right-click a link, video or audio and pick **yoruldum-downloader ile indir**. Images get **Resmi indir (yoruldum-downloader)**. |
 | **Images** | Images visible on the page are listed at the bottom of the panel. Hover over one to enlarge it. |
 | **X (Twitter)** | A **İndir** button appears in the top left of videos. Videos that need a login use your X session. |
 | **Send to phone** | When a download finishes, a QR code appears. Scan it with a phone on the same Wi-Fi. |
 | **Language** | The interface language follows the country of your IP address: Turkish in Turkey, English everywhere else. It is checked once a week. |
 
-Suggested file names are numbered: `asil-downloader (1)`, `asil-downloader (2)` … If you cancel the save, the temporary file is deleted.
+Suggested file names are numbered: `yoruldum-downloader (1)`, `yoruldum-downloader (2)` … If you cancel the save, the temporary file is deleted.
 
 ### Send to phone
 
 The first time, Windows Firewall may ask for permission for Python. Allow it on **Private networks**.
 
-- **iPhone · Fotoğraflar (Photos):** The QR code runs the *asil-downloader* shortcut on your iPhone and saves the file straight to Photos. Set up the shortcut once: Shortcuts → **+** → name it `asil-downloader` → **Get Contents of URL** (URL: Shortcut Input) → **Save to Photo Album**. Allow Local Network and Photos access on the first run.
+- **iPhone · Fotoğraflar (Photos):** The QR code runs the *yoruldum-downloader* shortcut on your iPhone and saves the file straight to Photos. Set up the shortcut once: Shortcuts → **+** → name it `yoruldum-downloader` → **Get Contents of URL** (URL: Shortcut Input) → **Save to Photo Album**. Allow Local Network and Photos access on the first run.
 - **Dosya olarak (As a file):** A plain download. On iPhone it goes to Files → Downloads, on Android to Gallery or Downloads.
 
 ### Instagram
@@ -368,7 +368,7 @@ To update manually:
 python -m pip install -U "yt-dlp[default,curl-cffi]"
 ```
 
-The last check time is stored in `%LOCALAPPDATA%\asil-downloader\update.json`. Logs are written to `%TEMP%\asil-downloader.log`.
+The last check time is stored in `%LOCALAPPDATA%\yoruldum-downloader\update.json`. Logs are written to `%TEMP%\yoruldum-downloader.log`.
 
 ## Privacy
 
@@ -385,7 +385,7 @@ The last check time is stored in `%LOCALAPPDATA%\asil-downloader\update.json`. L
 | `activeTab`, `scripting` | To add the panel to the page when you click the icon |
 | `tabs` | To read the address of the current tab |
 | `downloads` | To save files with the Save As window |
-| `contextMenus` | To add **asil-downloader ile indir** to the right-click menu |
+| `contextMenus` | To add **yoruldum-downloader ile indir** to the right-click menu |
 | `notifications` | For update and error notifications |
 | `storage` | To remember the chosen interface language |
 | `cookies` | To download content that needs a login on Instagram and X |
@@ -394,7 +394,7 @@ The last check time is stored in `%LOCALAPPDATA%\asil-downloader\update.json`. L
 ## Project structure
 
 ```text
-asil-downloader/
+yoruldum-downloader/
 ├── setup.bat            One-click setup
 ├── manifest.json        Extension definition (Manifest V3)
 ├── src/                 Extension code
@@ -424,12 +424,12 @@ asil-downloader/
 2. Delete the bridge registration:
 
 ```bat
-reg delete "HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.asil.downloader" /f
-reg delete "HKCU\Software\Google\Chrome\NativeMessagingHosts\com.asil.downloader" /f
-reg delete "HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.asil.downloader" /f
+reg delete "HKCU\Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.yoruldum.downloader" /f
+reg delete "HKCU\Software\Google\Chrome\NativeMessagingHosts\com.yoruldum.downloader" /f
+reg delete "HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.yoruldum.downloader" /f
 ```
 
-3. Optionally delete the `%LOCALAPPDATA%\asil-downloader` folder and the project folder.
+3. Optionally delete the `%LOCALAPPDATA%\yoruldum-downloader` folder and the project folder.
 
 ## Scope and limitations
 

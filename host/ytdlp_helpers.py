@@ -15,8 +15,8 @@ AUDIO_FORMATS = {
 MAX_HEIGHTS = 8
 MAX_SUBTITLES = 12
 AUTO_SUB_LANGS = ("tr", "en")
-FILE_PREFIX = "asil-downloader"
-FILE_NAME_RE = re.compile(r"^asil-downloader \((\d+)\)(\.|$)", re.IGNORECASE)
+FILE_PREFIX = "yoruldum-downloader"
+FILE_NAME_RE = re.compile(r"^yoruldum-downloader \((\d+)\)(\.|$)", re.IGNORECASE)
 LANG_RE = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
 UPDATE_HINT = 'yt-dlp\'yi güncellemeyi dene: pip install -U "yt-dlp[default,curl-cffi]"'
 

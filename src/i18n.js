@@ -70,8 +70,8 @@
     "İndirme tamamlandı": "Download complete",
     "İndirme başarısız": "Download failed",
     "yt-dlp güncellendi": "yt-dlp updated",
-    "Resmi indir (asil-downloader)": "Download image (asil-downloader)",
-    "asil-downloader ile indir": "Download with asil-downloader",
+    "Resmi indir (yoruldum-downloader)": "Download image (yoruldum-downloader)",
+    "yoruldum-downloader ile indir": "Download with yoruldum-downloader",
     "Önce kurulumu tamamla (README'deki adımlar).": "Finish setup first (see the steps in the README).",
     "Instagram verisi alınamadı.": "Couldn't get Instagram data.",
     "Öne çıkan story bulunamadı.": "Highlight story not found.",
@@ -96,7 +96,7 @@
       "Put your phone on the <b>same Wi-Fi</b> as the computer and scan with the camera. The link works for 1 hour.",
     "<b>Kestirmeler</b> uygulamasını aç, sağ üstteki <b>+</b>'ya bas.":
       "Open the <b>Shortcuts</b> app and tap <b>+</b> in the top right.",
-    "Adını tam olarak <b>asil-downloader</b> koy.": "Name it exactly <b>asil-downloader</b>.",
+    "Adını tam olarak <b>yoruldum-downloader</b> koy.": "Name it exactly <b>yoruldum-downloader</b>.",
     "<b>Eylem Ekle</b> → <b>URL'nin İçeriğini Al</b> ekle. URL olarak <b>Kestirme Girdisi</b>'ni seç.":
       "<b>Add Action</b> → add <b>Get Contents of URL</b>. Choose <b>Shortcut Input</b> as the URL.",
     "<b>Fotoğraf Albümüne Kaydet</b> eylemini ekle (Albüm: Son Öğeler).":
@@ -230,7 +230,7 @@
     else start();
   }
 
-  globalThis.asilI18n = {
+  globalThis.yoruldumI18n = {
     t,
     ready,
     get lang() { return lang; },

@@ -1,12 +1,12 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
-title asil-downloader setup
+title yoruldum-downloader setup
 cd /d "%~dp0"
 
 echo.
 echo   ============================================
-echo              asil-downloader setup
+echo              yoruldum-downloader setup
 echo   ============================================
 echo.
 echo     [1] Türkçe
@@ -135,8 +135,8 @@ exit /b 1
 
 rem ---------------------------------------------------------------
 :lang_tr
-set "ASIL_SETUP_LANG=tr"
-set "T_TITLE=asil-downloader kurulum"
+set "YORULDUM_SETUP_LANG=tr"
+set "T_TITLE=yoruldum-downloader kurulum"
 set "T_ERR=[HATA]"
 set "T_READY=hazır."
 set "T_NO_MANIFEST=manifest.json bulunamadı. setup.bat dosyasını proje klasöründen çalıştır."
@@ -163,8 +163,8 @@ set "T_ABORTED=Kurulum yarıda kaldı. Ayrıntılar için README'deki Kurulum b�
 exit /b 0
 
 :lang_en
-set "ASIL_SETUP_LANG=en"
-set "T_TITLE=asil-downloader setup"
+set "YORULDUM_SETUP_LANG=en"
+set "T_TITLE=yoruldum-downloader setup"
 set "T_ERR=[ERROR]"
 set "T_READY=ready."
 set "T_NO_MANIFEST=manifest.json not found. Run setup.bat from the project folder."

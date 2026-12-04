@@ -1,9 +1,9 @@
 (() => {
-  if (window.__asilIgMedia) return;
+  if (window.__yoruldumIgMedia) return;
   const media = new Map();
   const reels = new Map();
   const codes = new Map();
-  Object.defineProperty(window, "__asilIgMedia", { value: { media, reels, codes }, enumerable: false });
+  Object.defineProperty(window, "__yoruldumIgMedia", { value: { media, reels, codes }, enumerable: false });
 
   const LIMIT = 600;
   const isItem = (o) => o && typeof o === "object" && (o.image_versions2 || o.video_versions) && (o.pk || o.id);
@@ -90,11 +90,11 @@
 
   function scanScripts() {
     for (const script of document.querySelectorAll('script[type="application/json"]')) {
-      if (script.__asilSeen) continue;
-      script.__asilSeen = true;
+      if (script.__yoruldumSeen) continue;
+      script.__yoruldumSeen = true;
       inspect(script.textContent || "");
     }
   }
   document.addEventListener("DOMContentLoaded", scanScripts);
-  window.__asilIgScan = scanScripts;
+  window.__yoruldumIgScan = scanScripts;
 })();

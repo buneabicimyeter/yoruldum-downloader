@@ -1,9 +1,9 @@
 (() => {
-  if (window.__asilXHelper) return;
-  window.__asilXHelper = true;
+  if (window.__yoruldumXHelper) return;
+  window.__yoruldumXHelper = true;
 
   const PLAYER = '[data-testid="videoPlayer"], [data-testid="videoComponent"]';
-  const BUTTON_CLASS = "asil-x-download";
+  const BUTTON_CLASS = "yoruldum-x-download";
 
   function statusUrl(el) {
     const article = el.closest("article");
@@ -39,8 +39,8 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = BUTTON_CLASS;
-    button.textContent = asilI18n.t("İndir");
-    button.title = asilI18n.t("asil-downloader ile indir");
+    button.textContent = yoruldumI18n.t("İndir");
+    button.title = yoruldumI18n.t("yoruldum-downloader ile indir");
     button.style.cssText = [
       "position:absolute", "top:8px", "left:8px", "z-index:10", "padding:5px 10px", "border:0",
       "border-radius:999px", "background:rgba(14,14,14,.72)", "color:#36ff9f", "font:600 12px/1 system-ui,sans-serif",
@@ -67,7 +67,7 @@
     for (const player of root.querySelectorAll(PLAYER)) addButton(player);
   }
 
-  asilI18n.ready.then(() => {
+  yoruldumI18n.ready.then(() => {
     scan(document);
     new MutationObserver((records) => {
       for (const record of records) {

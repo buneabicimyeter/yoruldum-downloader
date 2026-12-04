@@ -30,7 +30,7 @@ function shutDown() {
   if (stopped) return;
   stopped = true;
   clearInterval(imageTimer);
-  if (EMBEDDED) parent.postMessage({ type: "asil-close" }, "*");
+  if (EMBEDDED) parent.postMessage({ type: "yoruldum-close" }, "*");
 }
 
 function send(message) {
@@ -240,7 +240,7 @@ function startDownload(mode, quality) {
 function renderDone(state) {
   $("done-path").textContent = state.path;
   const share = state.share || null;
-  $("btn-share").hidden = !state.path || /^asil-downloader/.test(state.path) || Boolean(share?.url);
+  $("btn-share").hidden = !state.path || /^yoruldum-downloader/.test(state.path) || Boolean(share?.url);
   $("btn-share").disabled = share?.pending === true;
   $("btn-share").textContent = share?.pending ? "QR hazırlanıyor…" : "Telefona gönder";
   $("share-box").hidden = !share?.url;
@@ -263,7 +263,7 @@ function renderDone(state) {
 
 let shareMode = (() => {
   try {
-    return localStorage.getItem("asil-share-mode") || "ios";
+    return localStorage.getItem("yoruldum-share-mode") || "ios";
   } catch (e) {
     return "ios";
   }
@@ -272,7 +272,7 @@ let shareMode = (() => {
 function setShareMode(mode) {
   shareMode = mode;
   try {
-    localStorage.setItem("asil-share-mode", mode);
+    localStorage.setItem("yoruldum-share-mode", mode);
   } catch (e) {}
   send({ cmd: "state" }).then((state) => state && state.status === "done" && renderDone(state));
 }
@@ -519,7 +519,7 @@ let zoom = null;
 
 function showPreview(image) {
   if (EMBEDDED) {
-    parent.postMessage({ type: "asil-preview", urls: candidates(image), caption: image.caption || "" }, "*");
+    parent.postMessage({ type: "yoruldum-preview", urls: candidates(image), caption: image.caption || "" }, "*");
     return;
   }
   if (!zoom) {
@@ -553,7 +553,7 @@ function schedulePreview(image) {
 
 function hidePreview() {
   clearTimeout(previewTimer);
-  if (EMBEDDED) parent.postMessage({ type: "asil-preview-hide" }, "*");
+  if (EMBEDDED) parent.postMessage({ type: "yoruldum-preview-hide" }, "*");
   else zoom?.classList.remove("show");
 }
 
@@ -673,12 +673,12 @@ setInterval(async () => {
 if (EMBEDDED) {
   document.documentElement.classList.add("embedded");
   $("btn-close").hidden = false;
-  $("btn-close").addEventListener("click", () => parent.postMessage({ type: "asil-close" }, "*"));
+  $("btn-close").addEventListener("click", () => parent.postMessage({ type: "yoruldum-close" }, "*"));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") parent.postMessage({ type: "asil-close" }, "*");
+    if (e.key === "Escape") parent.postMessage({ type: "yoruldum-close" }, "*");
   });
   new ResizeObserver(() => {
-    parent.postMessage({ type: "asil-size", height: document.body.offsetHeight }, "*");
+    parent.postMessage({ type: "yoruldum-size", height: document.body.offsetHeight }, "*");
   }).observe(document.body);
 }
 

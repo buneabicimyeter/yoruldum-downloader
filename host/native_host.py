@@ -30,7 +30,7 @@ except ImportError:
         pass
 
 UPDATE_DELAY = 30
-SHORTCUT_NAME = "asil-downloader"
+SHORTCUT_NAME = "yoruldum-downloader"
 CACHE_TTL = 20 * 60
 CACHE_LIMIT = 50
 PROGRESS_INTERVAL = 0.25
@@ -70,7 +70,7 @@ def kill_ffmpeg_children():
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
 
 
-LOG_PATH = os.path.join(tempfile.gettempdir(), "asil-downloader.log")
+LOG_PATH = os.path.join(tempfile.gettempdir(), "yoruldum-downloader.log")
 LOG_LIMIT = 512 * 1024
 
 
@@ -296,7 +296,7 @@ class Host:
         if prefetch and not has_specific_extractor(url):
             self.send({"type": "skip", "url": url})
             return
-        cookie_dir = tempfile.mkdtemp(prefix="asil-downloader-") if cookies else None
+        cookie_dir = tempfile.mkdtemp(prefix="yoruldum-downloader-") if cookies else None
         try:
             if cookie_dir:
                 opts = {**ytdlp.info_opts(), "logger": _Logger(), "cookiefile": write_cookie_file(cookie_dir, cookies)}
@@ -345,7 +345,7 @@ class Host:
         text, lang = self.transcribe(self.ffmpeg_path(), audio_path, self.stage, on_progress, self.cancel_event.is_set)
         if not text.strip():
             raise RuntimeError("Videoda yazıya dökülecek konuşma bulunamadı.")
-        base = (opts.get("outtmpl") or {}).get("default", "asil-downloader.%(ext)s").split(".%(ext)s")[0]
+        base = (opts.get("outtmpl") or {}).get("default", "yoruldum-downloader.%(ext)s").split(".%(ext)s")[0]
         srt = os.path.join(os.path.dirname(audio_path), f"{base}.{lang}.srt" if lang else f"{base}.srt")
         with open(srt, "w", encoding="utf-8-sig", newline="\n") as f:
             f.write(text)
@@ -397,8 +397,8 @@ class Host:
         except ValueError:
             self.error("Geçersiz zaman aralığı. Örnek: 1:20 - 2:45")
             return
-        temp_dir = tempfile.mkdtemp(prefix="asil-downloader-")
-        out_dir = tempfile.mkdtemp(prefix="asil-downloader-out-")
+        temp_dir = tempfile.mkdtemp(prefix="yoruldum-downloader-")
+        out_dir = tempfile.mkdtemp(prefix="yoruldum-downloader-out-")
         try:
             opts = ytdlp.download_opts(
                 msg.get("mode"), msg.get("quality"), out_dir, temp_dir, self.ffmpeg_location,

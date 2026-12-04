@@ -13,7 +13,7 @@ VERSION_SCRIPT = "import importlib.metadata as m; print(m.version('yt-dlp'))"
 
 def state_path():
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "asil-downloader", "update.json")
+    return os.path.join(base, "yoruldum-downloader", "update.json")
 
 
 def read_last(path):

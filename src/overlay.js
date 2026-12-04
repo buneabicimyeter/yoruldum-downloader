@@ -1,10 +1,10 @@
 (() => {
-  const ID = "asil-downloader-overlay";
-  const target = typeof window.__asilTarget === "string" ? window.__asilTarget : "";
-  window.__asilTarget = undefined;
+  const ID = "yoruldum-downloader-overlay";
+  const target = typeof window.__yoruldumTarget === "string" ? window.__yoruldumTarget : "";
+  window.__yoruldumTarget = undefined;
   const existing = document.getElementById(ID);
   if (existing) {
-    existing.dispatchEvent(new Event("asil-close"));
+    existing.dispatchEvent(new Event("yoruldum-close"));
     existing.id = "";
     if (!target) return;
   }
@@ -98,11 +98,11 @@
 
   function onMessage(e) {
     if (e.source !== frame.contentWindow || !e.data) return;
-    if (e.data.type === "asil-size") {
+    if (e.data.type === "yoruldum-size") {
       ready = true;
       frame.style.height = Math.ceil(e.data.height) + "px";
       panel.classList.add("open");
-    } else if (e.data.type === "asil-preview" && Array.isArray(e.data.urls) && e.data.urls.length) {
+    } else if (e.data.type === "yoruldum-preview" && Array.isArray(e.data.urls) && e.data.urls.length) {
       const urls = e.data.urls.filter((u) => typeof u === "string");
       previewImg.onerror = () => {
         urls.shift();
@@ -117,9 +117,9 @@
       previewImg.src = urls[0];
       previewCaption.textContent = String(e.data.caption || "");
       preview.classList.add("show");
-    } else if (e.data.type === "asil-preview-hide") {
+    } else if (e.data.type === "yoruldum-preview-hide") {
       preview.classList.remove("show");
-    } else if (e.data.type === "asil-close") {
+    } else if (e.data.type === "yoruldum-close") {
       close();
     }
   }
@@ -132,7 +132,7 @@
     if (e.key === "Escape") close();
   }
 
-  host.addEventListener("asil-close", close);
+  host.addEventListener("yoruldum-close", close);
   window.addEventListener("message", onMessage);
   document.addEventListener("mousedown", onOutside, true);
   document.addEventListener("keydown", onKey, true);

@@ -4,7 +4,7 @@ import json
 import os
 import sys
 
-HOST_NAME = "com.asil.downloader"
+HOST_NAME = "com.yoruldum.downloader"
 HOST_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HOST_DIR)
 REG_KEYS = [
@@ -38,7 +38,7 @@ def extension_id(public_key_b64):
 def host_manifest(bat_path, ext_id):
     return {
         "name": HOST_NAME,
-        "description": "asil-downloader yt-dlp köprüsü",
+        "description": "yoruldum-downloader yt-dlp köprüsü",
         "path": bat_path,
         "type": "stdio",
         "allowed_origins": [f"chrome-extension://{ext_id}/"],
@@ -76,7 +76,7 @@ def main():
     for key in REG_KEYS:
         winreg.SetValue(winreg.HKEY_CURRENT_USER, key, winreg.REG_SZ, manifest_path)
 
-    text = MESSAGES["en" if os.environ.get("ASIL_SETUP_LANG") == "en" else "tr"]
+    text = MESSAGES["en" if os.environ.get("YORULDUM_SETUP_LANG") == "en" else "tr"]
     missing = missing_dependencies()
     if missing:
         print(text["missing"], ", ".join(missing))
