@@ -1,6 +1,14 @@
 (() => {
   const EN = {
     "Kapat": "Close",
+    "Yeni sürüm hazır": "New version available",
+    "Güncelle": "Update",
+    "Güncelleniyor…": "Updating…",
+    "Güncellendi, yeniden başlıyor…": "Updated, restarting…",
+    "Otomatik güncellenemedi": "Couldn't update automatically",
+    "GitHub'da aç": "Open on GitHub",
+    "Önce indirmenin bitmesini bekle.": "Wait for the download to finish first.",
+    "Zaman aşımı.": "Timed out.",
     "URL yapıştır ve Enter'a bas": "Paste a URL and press Enter",
     "İndirilecek URL": "URL to download",
     "Bu sayfaya dön": "Back to this page",

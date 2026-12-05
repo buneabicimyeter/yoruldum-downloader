@@ -57,15 +57,15 @@
         width: 340px;
         border-radius: 26px;
         overflow: hidden;
-        background: rgba(14, 14, 14, .62);
+        background: rgba(11, 11, 13, .62);
         backdrop-filter: blur(30px) saturate(180%);
         -webkit-backdrop-filter: blur(30px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, .12);
-        box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .14);
+        box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .14);
         opacity: 0;
         transform: translateY(-6px) scale(.98);
         transform-origin: top right;
-        transition: opacity .18s ease, transform .18s ease;
+        transition: opacity .3s cubic-bezier(.16, 1, .3, 1), transform .3s cubic-bezier(.16, 1, .3, 1);
       }
       .panel.open { opacity: 1; transform: none; }
       iframe {
@@ -77,6 +77,15 @@
         background: transparent;
         color-scheme: dark;
       }
+      @media (prefers-color-scheme: light) {
+        .panel {
+          background: rgba(245, 245, 247, .72);
+          border-color: rgba(0, 0, 0, .1);
+          box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .95);
+        }
+        iframe { color-scheme: light; }
+      }
+      @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
     </style>
     <div class="preview"><figure><img alt=""><figcaption></figcaption></figure></div>
     <div class="panel"><iframe allowtransparency="true"></iframe></div>`;

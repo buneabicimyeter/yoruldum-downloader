@@ -61,7 +61,7 @@ Komutları PowerShell ya da Komut İstemi'nde çalıştır.
 1. **Projeyi indir.** Sayfanın üstündeki **Code → Download ZIP** ile indirip bir klasöre çıkar ya da:
 
    ```bat
-   git clone https://github.com/asiltares/yoruldum-downloader.git
+   git clone https://github.com/buneabicimyeter/yoruldum-downloader.git
    cd yoruldum-downloader
    ```
 
@@ -183,6 +183,8 @@ yoruldum-downloader/
 │   ├── i18n.js          Türkçe / İngilizce arayüz metinleri
 │   ├── instagram.js     Instagram story, gönderi ve öne çıkanlar
 │   ├── x-helper.js      X videolarındaki İndir butonu
+│   ├── update-check.js  GitHub'dan yeni sürüm kontrolü
+│   ├── fonts/           Inter yazı tipi
 │   └── icons/
 ├── host/                Python köprüsü (native messaging)
 │   ├── native_host.py       Köprünün ana dosyası
@@ -190,6 +192,7 @@ yoruldum-downloader/
 │   ├── transcriber.py       Whisper ile yazıya dökme
 │   ├── file_server.py       Telefona gönder sunucusu
 │   ├── ytdlp_updater.py     Haftalık yt-dlp güncellemesi
+│   ├── self_updater.py      Eklentiyi GitHub'dan günceller
 │   ├── native_messaging.py  Tarayıcıyla mesajlaşma biçimi
 │   └── install.py           Köprüyü tarayıcılara kaydeder
 └── images/              Ekran görüntüleri (en/ İngilizce arayüz)
@@ -282,7 +285,7 @@ Run the commands in PowerShell or Command Prompt.
 1. **Get the project.** Use **Code → Download ZIP** at the top of the page and extract it to a folder, or:
 
    ```bat
-   git clone https://github.com/asiltares/yoruldum-downloader.git
+   git clone https://github.com/buneabicimyeter/yoruldum-downloader.git
    cd yoruldum-downloader
    ```
 
@@ -404,6 +407,8 @@ yoruldum-downloader/
 │   ├── i18n.js          Turkish / English UI strings
 │   ├── instagram.js     Instagram stories, posts and highlights
 │   ├── x-helper.js      Download button on X videos
+│   ├── update-check.js  New version check against GitHub
+│   ├── fonts/           Inter typeface
 │   └── icons/
 ├── host/                Python bridge (native messaging)
 │   ├── native_host.py       Bridge entry point
@@ -411,6 +416,7 @@ yoruldum-downloader/
 │   ├── transcriber.py       Whisper transcription
 │   ├── file_server.py       Send-to-phone server
 │   ├── ytdlp_updater.py     Weekly yt-dlp update
+│   ├── self_updater.py      Updates the extension from GitHub
 │   ├── native_messaging.py  Message format for the browser
 │   └── install.py           Registers the bridge with browsers
 └── images/              Screenshots (en/ for the English UI)

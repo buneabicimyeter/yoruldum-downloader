@@ -663,6 +663,38 @@ for (const id of ["btn-back-done", "btn-back-error"]) {
   $(id).addEventListener("click", goBack);
 }
 
+async function checkForUpdate() {
+  const info = await send({ cmd: "checkUpdate" });
+  if (!info?.available) return;
+  $("update-version").textContent = `${info.current} → ${info.latest}`;
+  $("update-bar").hidden = false;
+}
+
+async function runUpdate() {
+  const btn = $("btn-update");
+  if (btn.dataset.fallback) {
+    send({ cmd: "openRepo" });
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Güncelleniyor…";
+  const reply = await send({ cmd: "selfUpdate" });
+  if (reply?.ok) {
+    $("update-title").textContent = "Güncellendi, yeniden başlıyor…";
+    btn.hidden = true;
+    setTimeout(() => (EMBEDDED ? parent.postMessage({ type: "yoruldum-close" }, "*") : window.close()), 350);
+    return;
+  }
+  $("update-title").textContent = "Otomatik güncellenemedi";
+  $("update-version").textContent = reply?.error || "";
+  btn.dataset.fallback = "1";
+  btn.textContent = "GitHub'da aç";
+  btn.disabled = false;
+}
+
+$("btn-update").addEventListener("click", runUpdate);
+checkForUpdate();
+
 const LIVE_STATES = new Set(["loading", "downloading", "saving", "done"]);
 setInterval(async () => {
   if (stopped || ig || !LIVE_STATES.has(lastStatus)) return;

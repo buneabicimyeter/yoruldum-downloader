@@ -11,6 +11,14 @@
     <button id="btn-close" class="icon" title="Kapat" aria-label="Kapat" hidden><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </header>
 
+  <div id="update-bar" class="update" role="status" hidden>
+    <div class="update-text">
+      <span id="update-title">Yeni sürüm hazır</span>
+      <span id="update-version" class="muted"></span>
+    </div>
+    <button type="button" id="btn-update">Güncelle</button>
+  </div>
+
   <form id="url-form" class="url-row" autocomplete="off">
     <input id="url-input" type="text" inputmode="url" spellcheck="false" placeholder="URL yapıştır ve Enter'a bas" aria-label="İndirilecek URL">
     <button type="button" id="url-clear" class="icon" title="Bu sayfaya dön" aria-label="Bu sayfaya dön" hidden><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>

@@ -11,6 +11,7 @@ import tempfile
 import threading
 import time
 
+import self_updater
 import transcriber
 import ytdlp_helpers as ytdlp
 import ytdlp_updater
@@ -203,6 +204,17 @@ class Host:
         if result.get("ok") and result.get("changed"):
             self.send({"type": "updated", "version": result.get("after", "")})
 
+    def self_update(self):
+        if self.worker and self.worker.is_alive():
+            self.send({"type": "self_update", "ok": False, "error": "Önce indirmenin bitmesini bekle."})
+            return
+        try:
+            result = self_updater.update()
+        except Exception as exc:
+            result = {"ok": False, "error": str(exc)}
+        log("eklenti güncelleme", result)
+        self.send({"type": "self_update", **result})
+
     def update_soon(self):
         threading.Thread(target=self.check_update, kwargs={"interval": ytdlp_updater.DAY}, daemon=True).start()
 
@@ -231,6 +243,8 @@ class Host:
         kind = msg.get("type")
         if kind == "cancel":
             self.cancel()
+        elif kind == "self_update":
+            threading.Thread(target=self.self_update, daemon=True).start()
         elif self.ydl_class is None:
             self.error(MISSING_LIB, url=msg.get("url") if kind == "info" else None)
         elif kind == "info":

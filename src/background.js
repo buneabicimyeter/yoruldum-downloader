@@ -1,5 +1,6 @@
 importScripts("image-url.js");
 importScripts("i18n.js");
+importScripts("update-check.js");
 
 const HOST = "com.yoruldum.downloader";
 const INSTALL_HINT = "Önce kurulumu tamamla (README'deki adımlar).";
@@ -24,6 +25,8 @@ const FILE_PREFIX = "yoruldum-downloader";
 const NAME_TIMEOUT = 3000;
 const nameRequests = new Map();
 let nameSeq = 0;
+const SELF_UPDATE_TIMEOUT = 180000;
+let selfUpdate = null;
 
 const panels = new Set();
 const saving = new Map();
@@ -93,6 +96,7 @@ function getPort() {
     pending.clear();
     for (const resolve of nameRequests.values()) resolve(null);
     nameRequests.clear();
+    finishSelfUpdate({ ok: false, error: reason || "Bağlantı koptu." });
     if (state.status === "loading" || state.status === "downloading") {
       const installProblem = /not found|forbidden/i.test(reason);
       setState({ status: "error", message: installProblem ? INSTALL_HINT : "Bağlantı koptu: " + reason });
@@ -214,8 +218,38 @@ function restartIfPending() {
   if (restartPending && !isBusy()) restartHost();
 }
 
+function finishSelfUpdate(result) {
+  if (!selfUpdate) return;
+  clearTimeout(selfUpdate.timer);
+  const { resolve } = selfUpdate;
+  selfUpdate = null;
+  resolve(result);
+}
+
+function startSelfUpdate() {
+  if (selfUpdate) return selfUpdate.promise;
+  if (isBusy()) return Promise.resolve({ ok: false, error: "Önce indirmenin bitmesini bekle." });
+  let resolve;
+  const promise = new Promise((r) => (resolve = r));
+  selfUpdate = { promise, resolve, timer: setTimeout(() => finishSelfUpdate({ ok: false, error: "Zaman aşımı." }), SELF_UPDATE_TIMEOUT) };
+  try {
+    getPort().postMessage({ type: "self_update" });
+  } catch (e) {
+    finishSelfUpdate({ ok: false, error: INSTALL_HINT });
+  }
+  return promise;
+}
+
 function onHostMessage(msg) {
+  if (selfUpdate && msg.type === "error" && msg.url === undefined && !isBusy()) {
+    finishSelfUpdate({ ok: false, error: msg.message });
+    return;
+  }
   switch (msg.type) {
+    case "self_update":
+      finishSelfUpdate({ ok: Boolean(msg.ok), error: msg.error || "", method: msg.method || "" });
+      if (msg.ok) setTimeout(() => chrome.runtime.reload(), 600);
+      break;
     case "share":
       if (state.status === "done" && state.path === msg.path) {
         setState({ share: msg.error ? { error: msg.error } : { url: msg.url, svg: msg.svg, ios: msg.ios, svgIos: msg.svg_ios } });
@@ -323,6 +357,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     case "fallback":
       if (_sender.tab?.id) openPopupFallback(_sender.tab.id);
       return;
+    case "checkUpdate":
+      yoruldumUpdate.check(Boolean(msg.force)).then(sendResponse, () => sendResponse(null));
+      return true;
+    case "selfUpdate":
+      startSelfUpdate().then(sendResponse);
+      return true;
+    case "openRepo":
+      chrome.tabs.create({ url: yoruldumUpdate.REPO_URL }).catch(() => {});
+      return;
     case "files":
       downloadFiles(Array.isArray(msg.files) ? msg.files : []).then(
         (names) => sendResponse({ ok: true, names }),
@@ -422,6 +465,7 @@ async function detectLanguage() {
 }
 
 chrome.runtime.onInstalled.addListener(() => {
+  yoruldumUpdate.check(true).catch(() => {});
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: IMAGE_MENU, title: yoruldumI18n.t(MENU_TITLES[IMAGE_MENU]), contexts: ["image"] });
     chrome.contextMenus.create({ id: LINK_MENU, title: yoruldumI18n.t(MENU_TITLES[LINK_MENU]), contexts: ["link", "video", "audio"] });
@@ -449,7 +493,10 @@ chrome.tabs.onUpdated.addListener((_tabId, change, tab) => {
 chrome.tabs.onActivated.addListener(({ tabId }) => {
   chrome.tabs.get(tabId).then(prefetch).catch(() => {});
 });
-chrome.runtime.onStartup.addListener(getPort);
+chrome.runtime.onStartup.addListener(() => {
+  getPort();
+  yoruldumUpdate.check().catch(() => {});
+});
 
 getPort();
 detectLanguage().catch(() => {});

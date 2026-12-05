@@ -43,7 +43,7 @@
     button.title = yoruldumI18n.t("yoruldum-downloader ile indir");
     button.style.cssText = [
       "position:absolute", "top:8px", "left:8px", "z-index:10", "padding:5px 10px", "border:0",
-      "border-radius:999px", "background:rgba(14,14,14,.72)", "color:#36ff9f", "font:600 12px/1 system-ui,sans-serif",
+      "border-radius:999px", "background:rgba(11,11,13,.72)", "color:#f5f5f7", "box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)", "font:500 12px/1 Inter,-apple-system,\"Segoe UI\",system-ui,sans-serif",
       "cursor:pointer", "backdrop-filter:blur(8px)", "opacity:0", "transition:opacity .15s ease",
     ].join(";");
     for (const name of ["pointerdown", "mousedown", "mouseup"]) {
