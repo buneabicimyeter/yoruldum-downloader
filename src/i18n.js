@@ -52,6 +52,9 @@
     "Bu resim indirilemez.": "This image can't be downloaded.",
     "İndirilemedi.": "Couldn't download.",
     "İndirilecek dosya bulunamadı.": "Nothing to download.",
+    "İndirme iptal edildi.": "Download canceled.",
+    "Dosya taşınamadı": "Couldn't move the file",
+    "Dosya ya da klasör bulunamadı.": "File or folder not found.",
     "Bu öğe indirilemiyor.": "This item can't be downloaded.",
     "Geçerli bir bağlantı yaz. Örnek: https://youtube.com/watch?v=…":
       "Enter a valid link. Example: https://youtube.com/watch?v=…",
