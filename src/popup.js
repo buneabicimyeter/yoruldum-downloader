@@ -475,6 +475,7 @@ async function downloadIgAll() {
   const files = ig.items.map((item) => igFile(item)).filter(Boolean);
   if (!files.length) return;
   $("btn-all").disabled = true;
+  setStatus(true, "Kaydetme penceresinde klasörü seç…");
   const reply = await send({ cmd: "files", files });
   $("btn-all").disabled = false;
   setStatus(reply?.ok, reply?.ok ? `${reply.names.length} dosya indiriliyor.` : (reply?.message || "İndirilemedi."));

@@ -283,6 +283,8 @@ class Host:
             threading.Thread(target=self.self_update, daemon=True).start()
         elif kind == "fetch":
             threading.Thread(target=self.fetch_file, args=(msg,), daemon=True).start()
+        elif kind == "name":
+            self.send({"type": "name", "id": msg.get("id"), "name": self.reserve_name(msg.get("folders"))})
         elif self.ydl_class is None:
             self.error(MISSING_LIB, url=msg.get("url") if kind == "info" else None)
         elif kind == "info":
@@ -293,8 +295,6 @@ class Host:
             self.files.release(str(msg.get("token", "")))
         elif kind == "share":
             threading.Thread(target=self.share, args=(msg.get("path"),), daemon=True).start()
-        elif kind == "name":
-            self.send({"type": "name", "id": msg.get("id"), "name": self.reserve_name()})
         else:
             self.error("Bilinmeyen istek.")
 
@@ -440,12 +440,14 @@ class Host:
             name = os.path.basename(name.replace("\\", "/"))
             if not name or not os.path.isdir(folder):
                 raise ValueError("Dosya ya da klasör bulunamadı.")
-            base, ext = os.path.splitext(name)
+            ext = os.path.splitext(name)[1]
             target = os.path.join(folder, name)
-            for n in itertools.count(1):
+            for _ in range(100):
                 if not os.path.exists(target):
                     break
-                target = os.path.join(folder, f"{base} ({n}){ext}")
+                target = os.path.join(folder, self.reserve_name([folder]) + ext)
+            else:
+                raise ValueError("Boş bir dosya adı bulunamadı.")
             part = target + ".part"
             request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with MEDIA_OPENER.open(request, timeout=60) as res, open(part, "wb") as out:
@@ -470,13 +472,16 @@ class Host:
             reply.update(ok=False, error=str(exc))
         self.send(reply)
 
-    def reserve_name(self):
+    def reserve_name(self, folders=None):
+        extra = [f for f in folders[:10] if isinstance(f, str) and f] if isinstance(folders, list) else []
         with self.name_lock:
-            try:
-                names = os.listdir(ytdlp.downloads_dir())
-            except OSError:
-                names = []
-            self.last_number = max(self.last_number, ytdlp.highest_file_number(names)) + 1
+            highest = 0
+            for folder in [ytdlp.downloads_dir(), *extra]:
+                try:
+                    highest = max(highest, ytdlp.highest_file_number(os.listdir(folder)))
+                except (OSError, ValueError):
+                    pass
+            self.last_number = max(self.last_number, highest) + 1
             return ytdlp.file_name(self.last_number)
 
     def start_download(self, msg):
@@ -494,7 +499,7 @@ class Host:
         try:
             opts = ytdlp.download_opts(
                 msg.get("mode"), msg.get("quality"), out_dir, temp_dir, self.ffmpeg_location,
-                name=self.reserve_name(), section=section, lang=msg.get("lang"))
+                name=self.reserve_name(msg.get("folders")), section=section, lang=msg.get("lang"))
         except ValueError:
             shutil.rmtree(temp_dir, ignore_errors=True)
             shutil.rmtree(out_dir, ignore_errors=True)

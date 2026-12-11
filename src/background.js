@@ -29,7 +29,10 @@ const SELF_UPDATE_TIMEOUT = 180000;
 let selfUpdate = null;
 
 const panels = new Set();
-const saving = new Map();
+let saving = null;
+const FOLDERS_KEY = "saveFolders";
+const FOLDER_LIMIT = 8;
+let saveFolders = [];
 
 function setState(patch) {
   state = { ...state, ...patch };
@@ -49,36 +52,94 @@ chrome.runtime.onConnect.addListener((panel) => {
   panel.onDisconnect.addListener(() => panels.delete(panel));
 });
 
+const dirOf = (path) => path.replace(/[\\/][^\\/]*$/, "");
+
+function mergeFolders(...lists) {
+  const seen = new Set();
+  return lists.flat().filter((folder) => {
+    if (typeof folder !== "string" || !folder || seen.has(folder.toLowerCase())) return false;
+    seen.add(folder.toLowerCase());
+    return true;
+  }).slice(0, FOLDER_LIMIT);
+}
+
+function rememberFolder(folder) {
+  saveFolders = mergeFolders([folder], saveFolders);
+  chrome.storage.local.set({ [FOLDERS_KEY]: saveFolders }).catch(() => {});
+}
+
+chrome.storage.local.get(FOLDERS_KEY).then(
+  (data) => { saveFolders = mergeFolders(saveFolders, data[FOLDERS_KEY] || []); },
+  () => {});
+
+function watchDownload(id, isDone) {
+  return new Promise((resolve) => {
+    let finished = false;
+    const finish = (item) => {
+      if (finished) return;
+      finished = true;
+      chrome.downloads.onChanged.removeListener(onChanged);
+      chrome.downloads.onErased.removeListener(onErased);
+      resolve(item || null);
+    };
+    const check = () => chrome.downloads.search({ id }).then(([item]) => {
+      if (!item || item.state === "interrupted" || isDone(item)) finish(item);
+    }, () => finish(null));
+    const onChanged = (delta) => {
+      if (delta.id === id) check();
+    };
+    const onErased = (erasedId) => {
+      if (erasedId === id) finish(null);
+    };
+    chrome.downloads.onChanged.addListener(onChanged);
+    chrome.downloads.onErased.addListener(onErased);
+    check();
+  });
+}
+
+const waitForTarget = (id) => watchDownload(id, (item) => Boolean(item.filename));
+const waitForEnd = (id) => watchDownload(id, (item) => item.state === "complete");
+const isCanceled = (item) => !item || item.error === "USER_CANCELED";
+
 async function saveWithBrowser(msg) {
   setState({ status: "saving", path: msg.filename, progress: null });
+  let id;
   try {
-    const id = await chrome.downloads.download({
+    id = await chrome.downloads.download({
       url: msg.url, filename: msg.filename, saveAs: true, conflictAction: "uniquify" });
-    saving.set(id, msg.token);
   } catch (e) {
     send({ type: "release", token: msg.token });
     setState({ status: "error", message: "Kaydedilemedi: " + (e?.message || "") });
+    return;
   }
+  saving = { id, token: msg.token };
+  const item = await waitForEnd(id);
+  if (saving?.id !== id) return;
+  saving = null;
+  if (item?.state === "complete") {
+    setState({ status: "done", path: item.filename, share: null });
+    notify("İndirme tamamlandı", item.filename);
+    return;
+  }
+  send({ type: "release", token: msg.token });
+  if (isCanceled(item)) setState({ status: "ready", progress: null });
+  else setState({ status: "error", message: "Kaydedilemedi: " + (item.error || "bilinmeyen hata") });
+}
+
+function cancelSaving() {
+  if (!saving) return;
+  const { id, token } = saving;
+  saving = null;
+  chrome.downloads.cancel(id).catch(() => {});
+  send({ type: "release", token });
+  setState({ status: "ready", progress: null });
 }
 
 chrome.downloads.onChanged.addListener((delta) => {
-  if (!saving.has(delta.id) || !delta.state) return;
-  const token = saving.get(delta.id);
-  if (delta.state.current === "complete") {
-    saving.delete(delta.id);
-    chrome.downloads.search({ id: delta.id }).then(([item]) => {
-      const path = item?.filename || state.path;
-      setState({ status: "done", path, share: null });
-      notify("İndirme tamamlandı", path);
-    });
-  } else if (delta.state.current === "interrupted") {
-    saving.delete(delta.id);
-    send({ type: "release", token });
-    chrome.downloads.search({ id: delta.id }).then(([item]) => {
-      if (item?.error === "USER_CANCELED") setState({ status: "ready", progress: null });
-      else setState({ status: "error", message: "Kaydedilemedi: " + (item?.error || "bilinmeyen hata") });
-    });
-  }
+  if (delta.state?.current !== "complete") return;
+  chrome.downloads.search({ id: delta.id }).then(([item]) => {
+    if (item?.byExtensionId === chrome.runtime.id && item.filename) rememberFolder(dirOf(item.filename));
+  }, () => {});
 });
 
 function notify(title, message) {
@@ -94,8 +155,7 @@ function getPort() {
     const reason = chrome.runtime.lastError?.message || "";
     port = null;
     pending.clear();
-    for (const resolve of nameRequests.values()) resolve(null);
-    nameRequests.clear();
+    dropHostRequests();
     finishSelfUpdate({ ok: false, error: reason || "Bağlantı koptu." });
     if (state.status === "loading" || state.status === "downloading") {
       const installProblem = /not found|forbidden/i.test(reason);
@@ -157,14 +217,26 @@ function isCurrent(url) {
   return state.status === "loading" && state.url === url;
 }
 
-function requestName() {
+function dropHostRequests() {
+  for (const resolve of nameRequests.values()) resolve(null);
+  nameRequests.clear();
+  for (const resolve of fetchRequests.values()) resolve({ ok: false, error: "Bağlantı koptu." });
+  fetchRequests.clear();
+}
+
+function requestName(folders = []) {
   const id = ++nameSeq;
   return new Promise((resolve) => {
     nameRequests.set(id, resolve);
     setTimeout(() => {
       if (nameRequests.delete(id)) resolve(null);
     }, NAME_TIMEOUT);
-    send({ type: "name", id });
+    try {
+      getPort().postMessage({ type: "name", id, folders: mergeFolders(folders, saveFolders) });
+    } catch (e) {
+      port = null;
+      if (nameRequests.delete(id)) resolve(null);
+    }
   });
 }
 
@@ -183,25 +255,6 @@ async function downloadNamed(url, ext) {
   const filename = `${name}.${ext}`;
   const id = await chrome.downloads.download({ url, filename, saveAs: true, conflictAction: "uniquify" });
   return { id, filename };
-}
-
-const dirOf = (path) => path.replace(/[\\/][^\\/]*$/, "");
-
-function waitForDownload(id) {
-  return new Promise((resolve) => {
-    const finish = (item) => {
-      chrome.downloads.onChanged.removeListener(onChanged);
-      resolve(item?.state === "interrupted" ? null : item?.filename || null);
-    };
-    const check = () => chrome.downloads.search({ id }).then(([item]) => {
-      if (!item || item.state === "interrupted" || item.filename) finish(item);
-    }, () => finish(null));
-    const onChanged = (delta) => {
-      if (delta.id === id && (delta.filename || delta.state)) check();
-    };
-    chrome.downloads.onChanged.addListener(onChanged);
-    check();
-  });
 }
 
 const FETCH_TIMEOUT = 120000;
@@ -225,18 +278,23 @@ function hostFetch(url, folder, filename) {
   });
 }
 
-async function saveRest(rest, folder) {
-  let saved = 1;
+async function saveRest(firstId, rest, folder) {
+  let saved = 0;
   let error = "";
   for (const { url, filename } of rest) {
     const reply = await hostFetch(url, folder, filename);
     if (reply.ok) saved++;
     else if (reply.offline) {
-      await chrome.downloads.download({ url, filename, conflictAction: "uniquify" }).catch(() => {});
-    } else error = reply.error || error;
+      await chrome.downloads.download({ url, filename, conflictAction: "uniquify" }).then(
+        () => saved++, () => (error ||= "İndirilemedi."));
+    } else error = reply.error || error || "İndirilemedi.";
   }
-  if (error) notify("Bazı dosyalar indirilemedi", `${saved}/${rest.length + 1}: ${error}`);
-  else notify("İndirme tamamlandı", `${saved} dosya: ${folder}`);
+  const first = await waitForEnd(firstId);
+  if (first?.state === "complete") saved++;
+  else error ||= isCanceled(first) ? "İndirme iptal edildi." : first.error;
+  const total = rest.length + 1;
+  if (saved === total) notify("İndirme tamamlandı", `${saved} dosya: ${folder}`);
+  else notify("Bazı dosyalar indirilemedi", `${saved}/${total}: ${error}`);
 }
 
 async function downloadFiles(files) {
@@ -250,14 +308,17 @@ async function downloadFiles(files) {
   const [first, ...rest] = items;
   const { id, filename } = await downloadNamed(first.url, first.ext);
   if (!rest.length) return [filename];
-  const path = await waitForDownload(id);
-  if (!path) throw new Error("İndirme iptal edildi.");
+  const item = await waitForTarget(id);
+  if (isCanceled(item)) throw new Error("İndirme iptal edildi.");
+  if (!item.filename) throw new Error("İndirilemedi: " + (item.error || "bilinmeyen hata"));
+  const folder = dirOf(item.filename);
+  rememberFolder(folder);
   const named = [];
-  for (const item of rest) {
-    named.push({ url: item.url, filename: `${(await requestName()) || FILE_PREFIX}.${item.ext}` });
+  for (const next of rest) {
+    named.push({ url: next.url, filename: `${(await requestName([folder])) || FILE_PREFIX}.${next.ext}` });
   }
-  saveRest(named, dirOf(path));
-  return [filename, ...named.map((item) => item.filename)];
+  saveRest(id, named, folder);
+  return [filename, ...named.map((next) => next.filename)];
 }
 
 function isBusy() {
@@ -273,8 +334,7 @@ function restartHost() {
   port = null;
   pending.clear();
   infoCache.clear();
-  for (const resolve of nameRequests.values()) resolve(null);
-  nameRequests.clear();
+  dropHostRequests();
   getPort();
 }
 
@@ -394,12 +454,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (state.status === "ready") {
         setState({ status: "downloading", title: state.info.title, share: null, progress: { percent: 0, speed: "", eta: "" } });
         post({ type: "download", url: state.url, mode: msg.mode, quality: msg.quality, start: msg.start, end: msg.end,
-          lang: msg.lang });
+          lang: msg.lang, folders: saveFolders });
       }
       sendResponse(state);
       return;
     case "cancel":
       if (state.status === "downloading") post({ type: "cancel" });
+      else if (state.status === "saving") cancelSaving();
       sendResponse(state);
       return;
     case "reset":
@@ -457,17 +518,13 @@ async function downloadImage(urls) {
     const url = queue.shift();
     const id = await chrome.downloads.download({
       url, filename: `${name}.${extOf(url, "jpg")}`, saveAs: true, conflictAction: "uniquify" });
-    if (!queue.length) return id;
-    const onChanged = (delta) => {
-      if (delta.id !== id || !delta.state) return;
-      if (delta.state.current === "complete") chrome.downloads.onChanged.removeListener(onChanged);
-      if (delta.state.current === "interrupted") {
-        chrome.downloads.onChanged.removeListener(onChanged);
+    if (queue.length) {
+      waitForEnd(id).then((item) => {
+        if (item?.state !== "interrupted" || isCanceled(item)) return;
         chrome.downloads.erase({ id }).catch(() => {});
         attempt().catch(() => {});
-      }
-    };
-    chrome.downloads.onChanged.addListener(onChanged);
+      });
+    }
     return id;
   };
   return attempt();
