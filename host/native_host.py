@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.request
 
 import self_updater
 import transcriber
@@ -245,8 +246,8 @@ class Host:
             self.cancel()
         elif kind == "self_update":
             threading.Thread(target=self.self_update, daemon=True).start()
-        elif kind == "move":
-            self.move_file(msg.get("path"), msg.get("folder"))
+        elif kind == "fetch":
+            threading.Thread(target=self.fetch_file, args=(msg,), daemon=True).start()
         elif self.ydl_class is None:
             self.error(MISSING_LIB, url=msg.get("url") if kind == "info" else None)
         elif kind == "info":
@@ -394,24 +395,37 @@ class Host:
             log("paylaşım hata", exc)
             self.send({"type": "share", "error": str(exc), "path": path})
 
-    def move_file(self, path, folder):
+    def fetch_file(self, msg):
+        reply = {"type": "fetched", "id": msg.get("id")}
+        part = None
         try:
-            if not isinstance(path, str) or not isinstance(folder, str):
+            url, folder, name = msg.get("url"), msg.get("folder"), msg.get("filename")
+            if not all(isinstance(v, str) for v in (url, folder, name)) or not url.startswith("https://"):
                 raise ValueError("Geçersiz istek.")
-            path, folder = os.path.abspath(path), os.path.abspath(folder)
-            if not os.path.isfile(path) or not os.path.isdir(folder):
+            name = os.path.basename(name.replace("\\", "/"))
+            if not name or not os.path.isdir(folder):
                 raise ValueError("Dosya ya da klasör bulunamadı.")
-            base, ext = os.path.splitext(os.path.basename(path))
-            target = os.path.join(folder, base + ext)
+            base, ext = os.path.splitext(name)
+            target = os.path.join(folder, name)
             for n in itertools.count(1):
                 if not os.path.exists(target):
                     break
                 target = os.path.join(folder, f"{base} ({n}){ext}")
-            shutil.move(path, target)
-            self.send({"type": "moved", "ok": True, "path": target})
+            part = target + ".part"
+            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(request, timeout=60) as res, open(part, "wb") as out:
+                shutil.copyfileobj(res, out)
+            os.replace(part, target)
+            reply.update(ok=True, path=target)
         except Exception as exc:
-            log("taşıma hata", exc)
-            self.send({"type": "moved", "ok": False, "error": str(exc)})
+            log("dosya indirme hata", exc)
+            if part:
+                try:
+                    os.remove(part)
+                except OSError:
+                    pass
+            reply.update(ok=False, error=str(exc))
+        self.send(reply)
 
     def reserve_name(self):
         with self.name_lock:

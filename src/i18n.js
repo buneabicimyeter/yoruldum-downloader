@@ -53,7 +53,8 @@
     "İndirilemedi.": "Couldn't download.",
     "İndirilecek dosya bulunamadı.": "Nothing to download.",
     "İndirme iptal edildi.": "Download canceled.",
-    "Dosya taşınamadı": "Couldn't move the file",
+    "Bazı dosyalar indirilemedi": "Some files couldn't be downloaded",
+    "Zaman aşımı.": "Timed out.",
     "Dosya ya da klasör bulunamadı.": "File or folder not found.",
     "Bu öğe indirilemiyor.": "This item can't be downloaded.",
     "Geçerli bir bağlantı yaz. Örnek: https://youtube.com/watch?v=…":
