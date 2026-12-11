@@ -191,7 +191,7 @@ def mark_of_the_web(path, url):
         return
     try:
         with open(path + ":Zone.Identifier", "w", encoding="utf-8") as zone:
-            zone.write(f"[ZoneTransfer]\r\nZoneId=3\r\nHostUrl={url}\r\n")
+            zone.write(f"[ZoneTransfer]\nZoneId=3\nHostUrl={url}\n")
     except OSError:
         pass
 
