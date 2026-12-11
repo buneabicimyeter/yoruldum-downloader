@@ -178,23 +178,23 @@ function extOf(url, fallback) {
   return fallback;
 }
 
-async function downloadNamed(url, ext, saveAs = true) {
+async function downloadNamed(url, ext) {
   const name = (await requestName()) || FILE_PREFIX;
   const filename = `${name}.${ext}`;
-  const id = await chrome.downloads.download({ url, filename, saveAs, conflictAction: "uniquify" });
+  const id = await chrome.downloads.download({ url, filename, saveAs: true, conflictAction: "uniquify" });
   return { id, filename };
 }
 
 const dirOf = (path) => path.replace(/[\\/][^\\/]*$/, "");
 
-function waitForDownload(id, settled) {
+function waitForDownload(id) {
   return new Promise((resolve) => {
     const finish = (item) => {
       chrome.downloads.onChanged.removeListener(onChanged);
       resolve(item?.state === "interrupted" ? null : item?.filename || null);
     };
     const check = () => chrome.downloads.search({ id }).then(([item]) => {
-      if (!item || item.state === "interrupted" || (settled ? item.state === "complete" : item.filename)) finish(item);
+      if (!item || item.state === "interrupted" || item.filename) finish(item);
     }, () => finish(null));
     const onChanged = (delta) => {
       if (delta.id === id && (delta.filename || delta.state)) check();
@@ -204,36 +204,60 @@ function waitForDownload(id, settled) {
   });
 }
 
-function moveInto(id, folder) {
-  waitForDownload(id, true).then((path) => {
-    if (!path || dirOf(path).toLowerCase() === folder.toLowerCase()) return;
+const FETCH_TIMEOUT = 120000;
+const fetchRequests = new Map();
+let fetchSeq = 0;
+
+function hostFetch(url, folder, filename) {
+  const id = ++fetchSeq;
+  return new Promise((resolve) => {
+    fetchRequests.set(id, resolve);
+    setTimeout(() => {
+      if (fetchRequests.delete(id)) resolve({ ok: false, error: "Zaman aşımı." });
+    }, FETCH_TIMEOUT);
     try {
-      getPort().postMessage({ type: "move", path, folder });
+      getPort().postMessage({ type: "fetch", id, url, folder, filename });
     } catch (e) {
       port = null;
+      fetchRequests.delete(id);
+      resolve({ ok: false, offline: true });
     }
   });
 }
 
+async function saveRest(rest, folder) {
+  let saved = 1;
+  let error = "";
+  for (const { url, filename } of rest) {
+    const reply = await hostFetch(url, folder, filename);
+    if (reply.ok) saved++;
+    else if (reply.offline) {
+      await chrome.downloads.download({ url, filename, conflictAction: "uniquify" }).catch(() => {});
+    } else error = reply.error || error;
+  }
+  if (error) notify("Bazı dosyalar indirilemedi", `${saved}/${rest.length + 1}: ${error}`);
+  else notify("İndirme tamamlandı", `${saved} dosya: ${folder}`);
+}
+
 async function downloadFiles(files) {
-  const names = [];
-  let folder = null;
+  const items = [];
   for (const file of files) {
     if (typeof file?.url !== "string" || !/^https:\/\//.test(file.url)) continue;
     const ext = /^[a-z0-9]{2,5}$/i.test(file.ext || "") ? file.ext.toLowerCase() : extOf(file.url, "bin");
-    const first = !names.length;
-    const { id, filename } = await downloadNamed(file.url, ext, first);
-    if (first && files.length > 1) {
-      const path = await waitForDownload(id, false);
-      if (!path) throw new Error("İndirme iptal edildi.");
-      folder = dirOf(path);
-    } else if (folder) {
-      moveInto(id, folder);
-    }
-    names.push(filename);
+    items.push({ url: file.url, ext });
   }
-  if (!names.length) throw new Error("İndirilecek dosya bulunamadı.");
-  return names;
+  if (!items.length) throw new Error("İndirilecek dosya bulunamadı.");
+  const [first, ...rest] = items;
+  const { id, filename } = await downloadNamed(first.url, first.ext);
+  if (!rest.length) return [filename];
+  const path = await waitForDownload(id);
+  if (!path) throw new Error("İndirme iptal edildi.");
+  const named = [];
+  for (const item of rest) {
+    named.push({ url: item.url, filename: `${(await requestName()) || FILE_PREFIX}.${item.ext}` });
+  }
+  saveRest(named, dirOf(path));
+  return [filename, ...named.map((item) => item.filename)];
 }
 
 function isBusy() {
@@ -300,9 +324,12 @@ function onHostMessage(msg) {
       restartPending = true;
       restartIfPending();
       break;
-    case "moved":
-      if (!msg.ok) notify("Dosya taşınamadı", msg.error || "");
+    case "fetched": {
+      const resolve = fetchRequests.get(msg.id);
+      fetchRequests.delete(msg.id);
+      if (resolve) resolve({ ok: Boolean(msg.ok), error: msg.error || "" });
       break;
+    }
     case "name": {
       const resolve = nameRequests.get(msg.id);
       nameRequests.delete(msg.id);
