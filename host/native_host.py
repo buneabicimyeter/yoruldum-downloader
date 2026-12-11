@@ -10,6 +10,8 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 import self_updater
@@ -159,6 +161,39 @@ class ExtractAudioPP(PostProcessor):
         dst = os.path.splitext(src)[0] + "." + self.target
         run_ffmpeg(ytdlp.audio_command(self.ffmpeg, src, dst, self.quality, info.get("acodec")))
         return [src], {**info, "filepath": dst, "ext": self.target}
+
+
+MEDIA_HOSTS = ("cdninstagram.com", "fbcdn.net")
+MAX_FETCH_BYTES = 1 << 30
+
+
+def media_host_allowed(url):
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:
+        return False
+    host = (parts.hostname or "").lower()
+    return parts.scheme == "https" and any(host == h or host.endswith("." + h) for h in MEDIA_HOSTS)
+
+
+class _MediaRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not media_host_allowed(newurl):
+            raise urllib.error.HTTPError(newurl, code, "İzin verilmeyen yönlendirme.", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+MEDIA_OPENER = urllib.request.build_opener(_MediaRedirects)
+
+
+def mark_of_the_web(path, url):
+    if os.name != "nt":
+        return
+    try:
+        with open(path + ":Zone.Identifier", "w", encoding="utf-8") as zone:
+            zone.write(f"[ZoneTransfer]\r\nZoneId=3\r\nHostUrl={url}\r\n")
+    except OSError:
+        pass
 
 
 class Host:
@@ -400,7 +435,7 @@ class Host:
         part = None
         try:
             url, folder, name = msg.get("url"), msg.get("folder"), msg.get("filename")
-            if not all(isinstance(v, str) for v in (url, folder, name)) or not url.startswith("https://"):
+            if not all(isinstance(v, str) for v in (url, folder, name)) or not media_host_allowed(url):
                 raise ValueError("Geçersiz istek.")
             name = os.path.basename(name.replace("\\", "/"))
             if not name or not os.path.isdir(folder):
@@ -413,8 +448,16 @@ class Host:
                 target = os.path.join(folder, f"{base} ({n}){ext}")
             part = target + ".part"
             request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(request, timeout=60) as res, open(part, "wb") as out:
-                shutil.copyfileobj(res, out)
+            with MEDIA_OPENER.open(request, timeout=60) as res, open(part, "wb") as out:
+                if not media_host_allowed(res.geturl()):
+                    raise ValueError("Geçersiz istek.")
+                size = 0
+                while chunk := res.read(1 << 16):
+                    size += len(chunk)
+                    if size > MAX_FETCH_BYTES:
+                        raise ValueError("Dosya çok büyük.")
+                    out.write(chunk)
+            mark_of_the_web(part, url)
             os.replace(part, target)
             reply.update(ok=True, path=target)
         except Exception as exc:
