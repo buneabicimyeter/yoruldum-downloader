@@ -245,6 +245,8 @@ class Host:
             self.cancel()
         elif kind == "self_update":
             threading.Thread(target=self.self_update, daemon=True).start()
+        elif kind == "move":
+            self.move_file(msg.get("path"), msg.get("folder"))
         elif self.ydl_class is None:
             self.error(MISSING_LIB, url=msg.get("url") if kind == "info" else None)
         elif kind == "info":
@@ -391,6 +393,25 @@ class Host:
         except Exception as exc:
             log("paylaşım hata", exc)
             self.send({"type": "share", "error": str(exc), "path": path})
+
+    def move_file(self, path, folder):
+        try:
+            if not isinstance(path, str) or not isinstance(folder, str):
+                raise ValueError("Geçersiz istek.")
+            path, folder = os.path.abspath(path), os.path.abspath(folder)
+            if not os.path.isfile(path) or not os.path.isdir(folder):
+                raise ValueError("Dosya ya da klasör bulunamadı.")
+            base, ext = os.path.splitext(os.path.basename(path))
+            target = os.path.join(folder, base + ext)
+            for n in itertools.count(1):
+                if not os.path.exists(target):
+                    break
+                target = os.path.join(folder, f"{base} ({n}){ext}")
+            shutil.move(path, target)
+            self.send({"type": "moved", "ok": True, "path": target})
+        except Exception as exc:
+            log("taşıma hata", exc)
+            self.send({"type": "moved", "ok": False, "error": str(exc)})
 
     def reserve_name(self):
         with self.name_lock:

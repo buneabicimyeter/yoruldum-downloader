@@ -178,19 +178,59 @@ function extOf(url, fallback) {
   return fallback;
 }
 
-async function downloadNamed(url, ext) {
+async function downloadNamed(url, ext, saveAs = true) {
   const name = (await requestName()) || FILE_PREFIX;
   const filename = `${name}.${ext}`;
-  const id = await chrome.downloads.download({ url, filename, saveAs: true, conflictAction: "uniquify" });
+  const id = await chrome.downloads.download({ url, filename, saveAs, conflictAction: "uniquify" });
   return { id, filename };
+}
+
+const dirOf = (path) => path.replace(/[\\/][^\\/]*$/, "");
+
+function waitForDownload(id, settled) {
+  return new Promise((resolve) => {
+    const finish = (item) => {
+      chrome.downloads.onChanged.removeListener(onChanged);
+      resolve(item?.state === "interrupted" ? null : item?.filename || null);
+    };
+    const check = () => chrome.downloads.search({ id }).then(([item]) => {
+      if (!item || item.state === "interrupted" || (settled ? item.state === "complete" : item.filename)) finish(item);
+    }, () => finish(null));
+    const onChanged = (delta) => {
+      if (delta.id === id && (delta.filename || delta.state)) check();
+    };
+    chrome.downloads.onChanged.addListener(onChanged);
+    check();
+  });
+}
+
+function moveInto(id, folder) {
+  waitForDownload(id, true).then((path) => {
+    if (!path || dirOf(path).toLowerCase() === folder.toLowerCase()) return;
+    try {
+      getPort().postMessage({ type: "move", path, folder });
+    } catch (e) {
+      port = null;
+    }
+  });
 }
 
 async function downloadFiles(files) {
   const names = [];
+  let folder = null;
   for (const file of files) {
     if (typeof file?.url !== "string" || !/^https:\/\//.test(file.url)) continue;
     const ext = /^[a-z0-9]{2,5}$/i.test(file.ext || "") ? file.ext.toLowerCase() : extOf(file.url, "bin");
-    names.push((await downloadNamed(file.url, ext)).filename);
+    const first = !names.length;
+    const { id, filename } = await downloadNamed(file.url, ext, first);
+    if (first && files.length > 1) {
+      const path = await waitForDownload(id, false);
+      if (!path) throw new Error("İndirme iptal edildi.");
+      folder = dirOf(path);
+    } else if (folder) {
+      moveInto(id, folder);
+    }
+    names.push(filename);
   }
   if (!names.length) throw new Error("İndirilecek dosya bulunamadı.");
   return names;
@@ -259,6 +299,9 @@ function onHostMessage(msg) {
       notify("yt-dlp güncellendi", `Yeni sürüm: ${msg.version || "?"}. Kendiliğinden devreye girdi.`);
       restartPending = true;
       restartIfPending();
+      break;
+    case "moved":
+      if (!msg.ok) notify("Dosya taşınamadı", msg.error || "");
       break;
     case "name": {
       const resolve = nameRequests.get(msg.id);
