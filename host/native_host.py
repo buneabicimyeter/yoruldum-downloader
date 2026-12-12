@@ -215,7 +215,7 @@ class Host:
         self.worker = None
         self.cancel_event = threading.Event()
         self.name_lock = threading.Lock()
-        self.last_number = 0
+        self.used_numbers = set()
 
 
     def start(self):
@@ -475,14 +475,15 @@ class Host:
     def reserve_name(self, folders=None):
         extra = [f for f in folders[:10] if isinstance(f, str) and f] if isinstance(folders, list) else []
         with self.name_lock:
-            highest = 0
+            taken = set(self.used_numbers)
             for folder in [ytdlp.downloads_dir(), *extra]:
                 try:
-                    highest = max(highest, ytdlp.highest_file_number(os.listdir(folder)))
+                    taken |= ytdlp.file_numbers(os.listdir(folder))
                 except (OSError, ValueError):
                     pass
-            self.last_number = max(self.last_number, highest) + 1
-            return ytdlp.file_name(self.last_number)
+            number = ytdlp.random_file_number(taken)
+            self.used_numbers.add(number)
+            return ytdlp.file_name(number)
 
     def start_download(self, msg):
         if self.worker and self.worker.is_alive():

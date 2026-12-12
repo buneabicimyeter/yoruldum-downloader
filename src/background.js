@@ -22,6 +22,7 @@ const CONTEXT_TTL = 15000;
 const contextTargets = new Map();
 const STORY_RE = /^https:\/\/www\.instagram\.com\/stories\//;
 const FILE_PREFIX = "yoruldum-downloader";
+const fallbackName = () => `${FILE_PREFIX} (${100000 + Math.floor(Math.random() * 900000)})`;
 const NAME_TIMEOUT = 3000;
 const nameRequests = new Map();
 let nameSeq = 0;
@@ -251,7 +252,7 @@ function extOf(url, fallback) {
 }
 
 async function downloadNamed(url, ext) {
-  const name = (await requestName()) || FILE_PREFIX;
+  const name = (await requestName()) || fallbackName();
   const filename = `${name}.${ext}`;
   const id = await chrome.downloads.download({ url, filename, saveAs: true, conflictAction: "uniquify" });
   return { id, filename };
@@ -315,7 +316,7 @@ async function downloadFiles(files) {
   rememberFolder(folder);
   const named = [];
   for (const next of rest) {
-    named.push({ url: next.url, filename: `${(await requestName([folder])) || FILE_PREFIX}.${next.ext}` });
+    named.push({ url: next.url, filename: `${(await requestName([folder])) || fallbackName()}.${next.ext}` });
   }
   saveRest(id, named, folder);
   return [filename, ...named.map((next) => next.filename)];
@@ -513,7 +514,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 async function downloadImage(urls) {
   const queue = [...new Set(urls.filter((u) => u && !u.startsWith("blob:")))];
   if (!queue.length) throw new Error("Bu resim indirilemez.");
-  const name = (await requestName()) || FILE_PREFIX;
+  const name = (await requestName()) || fallbackName();
   const attempt = async () => {
     const url = queue.shift();
     const id = await chrome.downloads.download({

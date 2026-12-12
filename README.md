@@ -117,7 +117,7 @@ Video sayfasında eklenti ikonuna bas.
 | **Telefona gönder** | İndirme bitince bir QR kod çıkar. Aynı Wi-Fi'daki telefonla okut. |
 | **Dil** | Arayüz, IP adresinin bulunduğu ülkeye göre seçilir: Türkiye'de Türkçe, başka her yerde İngilizce. Haftada bir kontrol edilir. |
 
-Önerilen dosya adları sırayla gelir: `yoruldum-downloader (1)`, `yoruldum-downloader (2)` … Kaydetmeyi iptal edersen geçici dosya silinir.
+Önerilen dosya adları 6 haneli rastgele bir sayı taşır, örneğin `yoruldum-downloader (482913)`. Kaydettiğin klasörlerde zaten olan bir sayı yeniden verilmez. Kaydetmeyi iptal edersen geçici dosya silinir.
 
 ### Telefona gönder
 
@@ -341,7 +341,7 @@ Click the extension icon on a video page.
 | **Send to phone** | When a download finishes, a QR code appears. Scan it with a phone on the same Wi-Fi. |
 | **Language** | The interface language follows the country of your IP address: Turkish in Turkey, English everywhere else. It is checked once a week. |
 
-Suggested file names are numbered: `yoruldum-downloader (1)`, `yoruldum-downloader (2)` … If you cancel the save, the temporary file is deleted.
+Suggested file names carry a random 6-digit number, for example `yoruldum-downloader (482913)`. A number already used in the folders you save to is never reused. If you cancel the save, the temporary file is deleted.
 
 ### Send to phone
 

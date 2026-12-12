@@ -1,6 +1,7 @@
 import ctypes
 import math
 import os
+import random
 import re
 import uuid
 
@@ -44,9 +45,16 @@ def file_name(number):
     return f"{FILE_PREFIX} ({number})"
 
 
-def highest_file_number(names):
-    numbers = [int(m.group(1)) for m in map(FILE_NAME_RE.match, names) if m]
-    return max(numbers, default=0)
+def file_numbers(names):
+    return {int(m.group(1)) for m in map(FILE_NAME_RE.match, names) if m}
+
+
+def random_file_number(taken):
+    for _ in range(1000):
+        number = random.randint(100000, 999999)
+        if number not in taken:
+            return number
+    raise ValueError("Boş bir dosya adı bulunamadı.")
 
 
 def parse_time(text):
