@@ -56,9 +56,11 @@ echo.
 
 rem ---------------------------------------------------------------
 echo   [2/4] %T_PKG%
-"%PY%" -m pip install -U --disable-pip-version-check --quiet "yt-dlp[default,curl-cffi]" segno faster-whisper
+"%PY%" -m pip install -U --disable-pip-version-check --quiet "yt-dlp[default,curl-cffi]" segno
 if errorlevel 1 goto :pkg_fail
-echo         yt-dlp, segno, faster-whisper %T_READY%
+echo         yt-dlp, segno %T_READY%
+"%PY%" -m pip install -U --disable-pip-version-check --quiet faster-whisper
+if errorlevel 1 (echo         %T_WHISPER_FAIL%) else (echo         faster-whisper %T_READY%)
 echo.
 
 rem ---------------------------------------------------------------
@@ -139,12 +141,13 @@ set "YORULDUM_SETUP_LANG=tr"
 set "T_TITLE=yoruldum-downloader kurulum"
 set "T_ERR=[HATA]"
 set "T_READY=hazır."
-set "T_NO_MANIFEST=manifest.json bulunamadı. setup.bat dosyasını proje klasöründen çalıştır."
+set "T_NO_MANIFEST=manifest.json bulunamadı. ZIP'i önce bir klasöre çıkar, sonra setup.bat'ı o klasörden çalıştır."
 set "T_PY_CHECK=Python kontrol ediliyor..."
 set "T_PY_INSTALL=Python bulunamadı, winget ile kuruluyor..."
 set "T_PY_FAIL=Python kurulamadı. python.org'dan kurup tekrar dene, kurarken Add python.exe to PATH kutusunu işaretle."
 set "T_PKG=Python paketleri kuruluyor, birkaç dakika sürebilir..."
 set "T_PKG_FAIL=Paketler kurulamadı. İnternet bağlantını kontrol edip tekrar dene."
+set "T_WHISPER_FAIL=faster-whisper kurulamadı. İndirme çalışır, yalnızca yapay zekâyla yazıya dökme kapalı kalır."
 set "T_FF_CHECK=ffmpeg kontrol ediliyor..."
 set "T_FF_FOUND=ffmpeg zaten kurulu."
 set "T_FF_INSTALL=ffmpeg kuruluyor..."
@@ -167,12 +170,13 @@ set "YORULDUM_SETUP_LANG=en"
 set "T_TITLE=yoruldum-downloader setup"
 set "T_ERR=[ERROR]"
 set "T_READY=ready."
-set "T_NO_MANIFEST=manifest.json not found. Run setup.bat from the project folder."
+set "T_NO_MANIFEST=manifest.json not found. Extract the ZIP to a folder first, then run setup.bat from that folder."
 set "T_PY_CHECK=Checking Python..."
 set "T_PY_INSTALL=Python not found, installing with winget..."
 set "T_PY_FAIL=Couldn't install Python. Install it from python.org, tick Add python.exe to PATH, and try again."
 set "T_PKG=Installing Python packages, this may take a few minutes..."
 set "T_PKG_FAIL=Couldn't install the packages. Check your internet connection and try again."
+set "T_WHISPER_FAIL=Couldn't install faster-whisper. Downloads work; only AI transcription stays off."
 set "T_FF_CHECK=Checking ffmpeg..."
 set "T_FF_FOUND=ffmpeg is already installed."
 set "T_FF_INSTALL=Installing ffmpeg..."
